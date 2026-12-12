@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Better Bookmarks Bar</title>
+    <link rel="stylesheet" href="css/popup.css">
+</head>
+<body>
+    <header class="popupHeader">
+        <div class="popupBrand">
+            <img src="Logo/Logo_White_32x32.png" alt="" class="popupLogo" id="popupLogo">
+            <div>
+                <h1 class="popupTitle">Better Bookmarks Bar</h1>
+                <p class="popupSubtitle">Hover top edge to reveal</p>
+            </div>
+        </div>
+        <label class="switch" title="Enable or disable Better Bookmarks Bar">
+            <input type="checkbox" id="popupEnabledToggle" checked>
+            <span class="slider"></span>
+        </label>
+    </header>
+
+    <section class="siteCard" id="siteCard">
+        <div class="siteInfo">
+            <span class="siteLabel">Current site</span>
+            <span class="siteHost" id="currentSiteHost">Loading...</span>
+        </div>
+        <button type="button" class="siteToggleBtn" id="siteToggleBtn" disabled>Disable here</button>
+    </section>
+
+    <main class="popupBody" id="popupControls">
+        <div class="controlGroup">
+            <span class="groupLabel">Shape</span>
+            <div class="segmented" id="popupShapeGroup">
+                <button type="button" class="segBtn" data-value="bar">Bar</button>
+                <button type="button" class="segBtn" data-value="notch">Notch</button>
+                <button type="button" class="segBtn" data-value="island">Island</button>
+            </div>
+        </div>
+
+        <div class="controlGroup">
+            <span class="groupLabel">Theme</span>
+            <div class="segmented" id="popupThemeGroup">
+                <button type="button" class="segBtn" data-value="default">Auto</button>
+                <button type="button" class="segBtn" data-value="light">Light</button>
+                <button type="button" class="segBtn" data-value="dark">Dark</button>
+            </div>
+        </div>
+
+        <div class="controlGroup">
+            <span class="groupLabel">Style</span>
+            <div class="segmented" id="popupMaterialGroup">
+                <button type="button" class="segBtn" data-value="solid">Solid</button>
+                <button type="button" class="segBtn" data-value="frosted">Tinted</button>
+                <button type="button" class="segBtn" data-value="liquid-glass">Glass</button>
+            </div>
+        </div>
+
+        <div class="controlGroup">
+            <div class="sliderHeader">
+                <span class="groupLabel">Scale</span>
+                <output class="sliderValue" id="popupScaleValue">100%</output>
+            </div>
+            <input type="range" id="popupScaleSlider" min="75" max="150" step="5" value="100">
+        </div>
+
+        <div class="toggleRow">
+            <span>Hide bookmark names</span>
+            <label class="switch switchSm">
+                <input type="checkbox" id="popupHideTextToggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="toggleRow">
+            <span>Hide in fullscreen</span>
+            <label class="switch switchSm">
+                <input type="checkbox" id="popupFullscreenToggle" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+    </main>
+
+    <footer class="popupFooter">
+        <button type="button" class="fullSettingsBtn" id="openFullSettingsBtn">
+            Open Full Settings &amp; Live Preview
+        </button>
+    </footer>
+
+    <script src="js/settings-store.js"></script>
+    <script src="js/popup.js"></script>
+</body>
+</html>

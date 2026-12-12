@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Settings: Better Bookmarks Bar</title>
+    <link rel="icon" type="image/svg+xml" href="Logo/Logo.svg">
+    <link rel="stylesheet" href="css/settings-page.css">
+</head>
+<body>
+    <div class="settingsWrapper">
+        <header class="pageHeader">
+            <div class="headerBrand">
+                <img src="Logo/Logo_White_64x64.png" alt="" class="headerLogo">
+                <div>
+                    <h1 class="pageTitle">Better Bookmarks Bar</h1>
+                    <p class="pageSubtitle">Move your mouse to the top of any webpage to reveal your bookmarks bar. Press <kbd>Alt</kbd> + <kbd>B</kbd> to pin or hide it anytime.</p>
+                </div>
+            </div>
+            <p class="tipBanner">
+                Tip: Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> to hide Chrome's built-in bar so they don't double up.
+            </p>
+        </header>
+
+        <!-- LIVE PREVIEW -->
+        <section class="card">
+            <div class="cardHeaderRow">
+                <h2 class="cardTitle">Live Preview</h2>
+                <div class="previewBackdropBtns" id="previewBackdropGroup" aria-label="Preview backdrop">
+                    <button type="button" class="backdropBtn active" data-backdrop="gradient">Scenic</button>
+                    <button type="button" class="backdropBtn" data-backdrop="light">Light Page</button>
+                    <button type="button" class="backdropBtn" data-backdrop="dark">Dark Page</button>
+                </div>
+            </div>
+
+            <div id="bookmarksBarPreviewStage" class="backdrop-gradient">
+                <div id="bookmarksBarPreviewBar">
+                    <div id="bookmarksBarPreviewTrack"></div>
+                </div>
+                <div id="bookmarksBarPreviewHiddenHint">Bookmarks bar is currently disabled</div>
+            </div>
+        </section>
+
+        <!-- APPEARANCE -->
+        <section class="card">
+            <h2 class="cardTitle">Appearance</h2>
+
+            <div class="togglesList">
+                <div class="toggleRow">
+                    <label class="switch">
+                        <input type="checkbox" id="showChromeBookmarksBarCheckbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                    <span>Enable hover bookmarks bar on websites</span>
+                </div>
+
+                <div class="toggleRow bookmarksBarSubControl">
+                    <label class="switch">
+                        <input type="checkbox" id="hideChromeBookmarksBarTextCheckbox">
+                        <span class="slider"></span>
+                    </label>
+                    <span>Hide bookmark names on bookmarks bar (icons &amp; folders only)</span>
+                </div>
+
+                <div class="toggleRow bookmarksBarSubControl" id="centerBookmarksBarToggleRow">
+                    <label class="switch">
+                        <input type="checkbox" id="centerChromeBookmarksBarCheckbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                    <span>Center bookmarks bar</span>
+                </div>
+                <p class="alignNotice hidden" id="bookmarksBarAlignNotice"></p>
+            </div>
+
+            <div class="sliderControl bookmarksBarSubControl">
+                <div class="sliderHeader">
+                    <span>Bookmarks bar scale</span>
+                    <output for="bookmarksBarScaleSlider" id="bookmarksBarScaleValue">Current: 100%</output>
+                </div>
+                <input type="range" id="bookmarksBarScaleSlider" min="75" max="150" step="5" value="100">
+            </div>
+
+            <table class="optionsTable bookmarksBarSubControl" aria-label="Bookmarks bar appearance">
+                <thead>
+                    <tr>
+                        <th>Shape</th>
+                        <th>Theme</th>
+                        <th>Style</th>
+                        <th>Border</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="optionColumn" id="bookmarksBarShapeGroup">
+                                <button type="button" class="optionBtn active" data-value="bar">Bar</button>
+                                <button type="button" class="optionBtn" data-value="notch">Notch</button>
+                                <button type="button" class="optionBtn" data-value="island">Island</button>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="optionColumn" id="bookmarksBarThemeGroup">
+                                <button type="button" class="optionBtn active" data-value="default">Auto</button>
+                                <button type="button" class="optionBtn" data-value="light">Light</button>
+                                <button type="button" class="optionBtn" data-value="dark">Dark</button>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="optionColumn" id="bookmarksBarStyleGroup">
+                                <button type="button" class="optionBtn active" data-value="solid">Solid</button>
+                                <button type="button" class="optionBtn" data-value="frosted">Tinted</button>
+                                <button type="button" class="optionBtn" data-value="liquid-glass">Glass</button>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="optionColumn" id="bookmarksBarBorderGroup">
+                                <button type="button" class="optionBtn active" data-value="none">None</button>
+                                <button type="button" class="optionBtn" data-value="solid">Solid</button>
+                                <button type="button" class="optionBtn" data-value="liquid">Liquid</button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- HOVER & BEHAVIOR -->
+        <section class="card bookmarksBarSubControl">
+            <h2 class="cardTitle">Hover &amp; Behavior</h2>
+
+            <div class="sliderControl">
+                <div class="sliderHeader">
+                    <span>Mouse stop delay before showing</span>
+                    <output for="revealDelaySlider" id="revealDelayValue">250 ms</output>
+                </div>
+                <input type="range" id="revealDelaySlider" min="0" max="1000" step="50" value="250">
+            </div>
+
+            <div class="behaviorOptionBlock">
+                <div class="sliderHeader">
+                    <span>Top-edge trigger zone</span>
+                    <output id="triggerHeightValue">18 px (half of bar)</output>
+                </div>
+                <div class="inlineOptionRow" id="triggerModeGroup">
+                    <button type="button" class="optionBtn active" data-value="half-bar">Auto (Half of Bar)</button>
+                    <button type="button" class="optionBtn" data-value="custom">Custom (px)</button>
+                </div>
+                <input type="range" id="triggerHeightSlider" class="hidden" min="2" max="36" step="1" value="10">
+            </div>
+
+            <div class="behaviorOptionBlock">
+                <div class="sliderHeader">
+                    <span>Hold key to temporarily suppress bar</span>
+                    <output id="suppressKeyHint">Hold Shift while hovering top edge</output>
+                </div>
+                <div class="inlineOptionRow inlineOptionRow4" id="suppressKeyGroup">
+                    <button type="button" class="optionBtn active" data-value="Shift">Shift</button>
+                    <button type="button" class="optionBtn" data-value="Control">Ctrl</button>
+                    <button type="button" class="optionBtn" data-value="Alt">Alt</button>
+                    <button type="button" class="optionBtn" data-value="none">Off</button>
+                </div>
+            </div>
+
+            <div class="sliderControl">
+                <div class="sliderHeader">
+                    <span>Auto-hide delay after mouse leaves</span>
+                    <output for="hideDelaySlider" id="hideDelayValue">300 ms</output>
+                </div>
+                <input type="range" id="hideDelaySlider" min="0" max="1500" step="50" value="300">
+            </div>
+
+            <div class="togglesList">
+                <div class="toggleRow">
+                    <label class="switch">
+                        <input type="checkbox" id="hideInFullscreenCheckbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                    <span>Hide automatically in fullscreen mode (videos, presentations)</span>
+                </div>
+
+                <div class="toggleRow">
+                    <label class="switch">
+                        <input type="checkbox" id="openInNewTabCheckbox">
+                        <span class="slider"></span>
+                    </label>
+                    <span>Open bookmarks in a new tab on left-click</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- DISABLED SITES -->
+        <section class="card">
+            <h2 class="cardTitle">Disabled Sites</h2>
+            <p class="cardDesc">The hover bookmarks bar will not appear on any domain listed below.</p>
+
+            <form class="addSiteForm" id="addDisabledSiteForm">
+                <input type="text" id="disabledSiteInput" placeholder="e.g. figma.com or docs.google.com" autocomplete="off">
+                <button type="submit" class="primaryBtn">Add Site</button>
+            </form>
+
+            <div class="disabledSitesList" id="disabledSitesList"></div>
+        </section>
+
+        <!-- BACKUP & RESET -->
+        <section class="card">
+            <h2 class="cardTitle">Import / Export Settings</h2>
+            <p class="cardDesc">Settings sync automatically via Chrome Sync. You can also back up or restore them as JSON below.</p>
+
+            <textarea id="settingsJsonField" rows="5" spellcheck="false" aria-label="Settings JSON"></textarea>
+            <div class="backupActions">
+                <button type="button" class="secondaryBtn" id="copyJsonBtn">Copy JSON</button>
+                <button type="button" class="primaryBtn" id="importJsonBtn">Import JSON</button>
+                <button type="button" class="dangerBtn" id="resetDefaultsBtn">Reset to Defaults</button>
+            </div>
+            <p class="statusMessage hidden" id="backupStatusMsg"></p>
+        </section>
+    </div>
+
+    <script src="js/settings-store.js"></script>
+    <script src="js/favicon-utils.js"></script>
+    <script src="js/settings-page.js"></script>
+    <script src="js/content-bar.js"></script>
+</body>
+</html>

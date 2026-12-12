@@ -1,0 +1,303 @@
+@font-face {
+    font-family: 'Poppins';
+    src: url('../fonts/Poppins-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Tilt Neon';
+    src: url('../fonts/TiltNeon-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+
+:root {
+    --bg: #222327;
+    --surface: #2d2f35;
+    --surface-hover: #383b43;
+    --border: #3f424b;
+    --text: #f1f3f4;
+    --muted: #a6abb6;
+    --accent: #79ba47;
+    --accent-hover: #89ca57;
+    --danger: #e06c6c;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    width: 340px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    user-select: none;
+}
+
+.popupHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.popupBrand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.popupLogo {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+}
+
+.popupTitle {
+    margin: 0;
+    font-family: 'Tilt Neon', system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.popupSubtitle {
+    margin: 2px 0 0;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.siteCard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 12px 14px 0;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.siteInfo {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.siteLabel {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+}
+
+.siteHost {
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.siteToggleBtn {
+    flex-shrink: 0;
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-hover);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.siteToggleBtn:hover:not(:disabled) {
+    border-color: var(--danger);
+    color: #ff9a9a;
+}
+
+.siteToggleBtn.is-disabled-site {
+    background: rgba(121, 186, 71, 0.18);
+    border-color: var(--accent);
+    color: #c8f1a8;
+}
+
+.siteToggleBtn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.popupBody {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    transition: opacity 0.16s ease;
+}
+
+.popupBody.is-dimmed {
+    opacity: 0.42;
+    pointer-events: none;
+}
+
+.controlGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.groupLabel {
+    font-size: 11.5px;
+    color: var(--muted);
+}
+
+.segmented {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    padding: 3px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.segBtn {
+    padding: 6px 4px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.segBtn:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.segBtn.active {
+    background: var(--accent);
+    color: #11180c;
+    font-weight: 600;
+}
+
+.sliderHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sliderValue {
+    font-size: 12px;
+    color: var(--text);
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+    margin: 0;
+}
+
+.toggleRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 0;
+    font-size: 12.5px;
+}
+
+/* Toggle Switch */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 42px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.switchSm {
+    width: 36px;
+    height: 20px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    inset: 0;
+    background-color: #4b4f5a;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.18s ease;
+}
+
+.slider::before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    transition: transform 0.18s ease;
+}
+
+.switchSm .slider::before {
+    height: 14px;
+    width: 14px;
+    left: 3px;
+    bottom: 3px;
+}
+
+.switch input:checked + .slider {
+    background-color: var(--accent);
+}
+
+.switch input:checked + .slider::before {
+    transform: translateX(18px);
+}
+
+.switchSm input:checked + .slider::before {
+    transform: translateX(16px);
+}
+
+.popupFooter {
+    padding: 10px 14px 14px;
+    border-top: 1px solid var(--border);
+}
+
+.fullSettingsBtn {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.fullSettingsBtn:hover {
+    background: var(--surface-hover);
+    border-color: var(--accent);
+}

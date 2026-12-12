@@ -1,0 +1,817 @@
+/* Better Bookmarks Bar — Shadow DOM Stylesheet */
+:host {
+    all: initial;
+    --green: #79ba47;
+    --bookmarks-bar-scale: 1;
+    --bbb-inv-zoom: 1;
+    --bbb-trigger-height: 18px;
+}
+
+#bbbRoot {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 12.5px;
+    line-height: 1;
+    color: #e8eaed;
+    box-sizing: border-box;
+}
+
+#bbbRoot *,
+#bbbRoot *::before,
+#bbbRoot *::after {
+    box-sizing: border-box;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Invisible top-of-screen hover strip (never blocks webpage clicks) */
+#bbbHoverTrigger {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--bbb-trigger-height, 18px);
+    z-index: 2147483646;
+    background: transparent;
+    pointer-events: none;
+}
+
+#bbbRoot.no-chrome-bookmarks-bar #bbbHoverTrigger,
+#bbbRoot.no-chrome-bookmarks-bar #chromeBookmarksBar {
+    display: none !important;
+}
+
+/* Main Bookmarks Bar */
+#chromeBookmarksBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: auto;
+    width: calc(100vw / var(--bookmarks-bar-scale, 1));
+    height: 36px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background-color: #383b43;
+    color: #e8eaed;
+    border: none;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 12.5px;
+    z-index: 2147483647;
+    user-select: none;
+    -webkit-user-select: none;
+    transform-origin: top left;
+    transform: scale(var(--bookmarks-bar-scale, 1)) translateY(calc(-100% - 14px));
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        transform 0.2s cubic-bezier(0.2, 0.9, 0.2, 1),
+        opacity 0.16s ease,
+        background-color 0.2s ease,
+        box-shadow 0.2s ease,
+        backdrop-filter 0.2s ease;
+}
+
+#bbbRoot.bbb-visible #chromeBookmarksBar {
+    transform: scale(var(--bookmarks-bar-scale, 1)) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Shape: Notch */
+#bbbRoot.bookmarks-bar-shape-notch #chromeBookmarksBar {
+    top: 0;
+    left: 50%;
+    right: auto;
+    transform-origin: top center;
+    transform: translateX(-50%) scale(var(--bookmarks-bar-scale, 1)) translateY(calc(-100% - 14px));
+    width: fit-content;
+    max-width: calc((100vw - 32px * var(--bbb-inv-zoom, 1)) / var(--bookmarks-bar-scale, 1));
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 0 0 18px 18px;
+}
+
+#bbbRoot.bbb-visible.bookmarks-bar-shape-notch #chromeBookmarksBar {
+    transform: translateX(-50%) scale(var(--bookmarks-bar-scale, 1)) translateY(0);
+}
+
+/* Shape: Island */
+#bbbRoot.bookmarks-bar-shape-island #chromeBookmarksBar {
+    top: calc(6px * var(--bbb-inv-zoom, 1));
+    left: 50%;
+    right: auto;
+    transform-origin: top center;
+    transform: translateX(-50%) scale(var(--bookmarks-bar-scale, 1)) translateY(calc(-100% - 20px));
+    width: fit-content;
+    max-width: calc((100vw - 32px * var(--bbb-inv-zoom, 1)) / var(--bookmarks-bar-scale, 1));
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 999px;
+}
+
+#bbbRoot.bbb-visible.bookmarks-bar-shape-island #chromeBookmarksBar {
+    transform: translateX(-50%) scale(var(--bookmarks-bar-scale, 1)) translateY(0);
+}
+
+/* Alignment (Bar mode only) */
+#bbbRoot.bookmarks-bar-shape-bar.left-align-chrome-bookmarks-bar #chromeBookmarksBar,
+#bbbRoot.bookmarks-bar-shape-bar.left-align-chrome-bookmarks-bar #chromeBookmarksTrack {
+    justify-content: flex-start;
+}
+
+/* Theme: Explicit Light */
+#bbbRoot.bookmarks-bar-theme-light .chromeBookmarkItem:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+}
+#bbbRoot.bookmarks-bar-theme-light .chromeBookmarkItem.active {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+#bbbRoot.bookmarks-bar-theme-light .chromeBookmarkFolderIcon {
+    fill: #5f6368;
+}
+#bbbRoot.bookmarks-bar-theme-light .chromeBookmarkDropdownItem:hover,
+#bbbRoot.bookmarks-bar-theme-light .chromeBookmarkDropdownItem.active {
+    background-color: rgba(0, 0, 0, 0.06);
+}
+
+.chromeBookmarkIconInvertDark {
+    filter: invert(1);
+}
+.chromeBookmarkIconInvertLight {
+    filter: none;
+}
+.chromeBookmarkIconInvertHueDark {
+    filter: invert(1) hue-rotate(180deg);
+}
+.chromeBookmarkIconInvertHueLight {
+    filter: none;
+}
+.chromeBookmarkIconLiftDark {
+    filter: brightness(1.38) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.45));
+}
+
+#bbbRoot.bookmarks-bar-theme-light .chromeBookmarkIconInvertDark {
+    filter: none;
+}
+#bbbRoot.bookmarks-bar-theme-light .chromeBookmarkIconInvertLight {
+    filter: invert(1);
+}
+#bbbRoot.bookmarks-bar-theme-light .chromeBookmarkIconInvertHueDark {
+    filter: none;
+}
+#bbbRoot.bookmarks-bar-theme-light .chromeBookmarkIconInvertHueLight {
+    filter: invert(1) hue-rotate(180deg);
+}
+#bbbRoot.bookmarks-bar-theme-light .chromeBookmarkIconLiftDark {
+    filter: none;
+}
+
+/* Material: Solid */
+#bbbRoot.bookmarks-bar-material-solid #chromeBookmarksBar,
+#bbbRoot.bookmarks-bar-material-solid .chromeBookmarkDropdown {
+    background-color: #000000;
+    color: #f1f3f4;
+}
+#bbbRoot.bookmarks-bar-material-solid.bookmarks-bar-shape-island #chromeBookmarksBar,
+#bbbRoot.bookmarks-bar-material-solid.bookmarks-bar-shape-notch #chromeBookmarksBar,
+#bbbRoot.bookmarks-bar-material-solid #chromeBookmarksBar,
+#bbbRoot.bookmarks-bar-material-solid .chromeBookmarkDropdown {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+#bbbRoot.bookmarks-bar-material-solid.bookmarks-bar-theme-light #chromeBookmarksBar,
+#bbbRoot.bookmarks-bar-material-solid.bookmarks-bar-theme-light .chromeBookmarkDropdown {
+    background-color: #ffffff;
+    color: #202124;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+}
+@media (prefers-color-scheme: light) {
+    #bbbRoot.bookmarks-bar-material-solid.bookmarks-bar-theme-default #chromeBookmarksBar,
+    #bbbRoot.bookmarks-bar-material-solid.bookmarks-bar-theme-default .chromeBookmarkDropdown {
+        background-color: #ffffff;
+        color: #202124;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+    }
+}
+
+/* Material: Tinted (Frosted) */
+#bbbRoot.bookmarks-bar-material-frosted #chromeBookmarksBar,
+#bbbRoot.bookmarks-bar-material-frosted .chromeBookmarkDropdown {
+    background-color: rgba(20, 22, 27, 0.62);
+    color: #e8eaed;
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+#bbbRoot.bookmarks-bar-material-frosted.bookmarks-bar-theme-light #chromeBookmarksBar,
+#bbbRoot.bookmarks-bar-material-frosted.bookmarks-bar-theme-light .chromeBookmarkDropdown {
+    background-color: rgba(255, 255, 255, 0.72);
+    color: #202124;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+@media (prefers-color-scheme: light) {
+    #bbbRoot.bookmarks-bar-material-frosted.bookmarks-bar-theme-default #chromeBookmarksBar,
+    #bbbRoot.bookmarks-bar-material-frosted.bookmarks-bar-theme-default .chromeBookmarkDropdown {
+        background-color: rgba(255, 255, 255, 0.72);
+        color: #202124;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    }
+}
+
+/* Material: Liquid Glass */
+#bbbRoot.bookmarks-bar-material-liquid-glass #chromeBookmarksBar,
+#bbbRoot.bookmarks-bar-material-liquid-glass .chromeBookmarkDropdown {
+    background-color: rgba(20, 22, 28, 0.26);
+    color: #ffffff;
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+#bbbRoot.bookmarks-bar-material-liquid-glass.bookmarks-bar-theme-light #chromeBookmarksBar,
+#bbbRoot.bookmarks-bar-material-liquid-glass.bookmarks-bar-theme-light .chromeBookmarkDropdown {
+    background-color: rgba(255, 255, 255, 0.42);
+    color: #202124;
+    text-shadow: none;
+}
+@media (prefers-color-scheme: light) {
+    #bbbRoot.bookmarks-bar-material-liquid-glass.bookmarks-bar-theme-default #chromeBookmarksBar,
+    #bbbRoot.bookmarks-bar-material-liquid-glass.bookmarks-bar-theme-default .chromeBookmarkDropdown {
+        background-color: rgba(255, 255, 255, 0.42);
+        color: #202124;
+        text-shadow: none;
+    }
+}
+
+/* Border: Solid */
+#bbbRoot.bookmarks-bar-border-solid #chromeBookmarksBar,
+#bbbRoot.bookmarks-bar-border-solid .chromeBookmarkDropdown {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+}
+#bbbRoot.bookmarks-bar-border-solid.bookmarks-bar-shape-notch #chromeBookmarksBar {
+    border-top: none;
+}
+#bbbRoot.bookmarks-bar-border-solid.bookmarks-bar-shape-bar #chromeBookmarksBar {
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+}
+#bbbRoot.bookmarks-bar-border-solid.bookmarks-bar-theme-light #chromeBookmarksBar,
+#bbbRoot.bookmarks-bar-border-solid.bookmarks-bar-theme-light .chromeBookmarkDropdown {
+    border-color: rgba(0, 0, 0, 0.16);
+}
+@media (prefers-color-scheme: light) {
+    #bbbRoot.bookmarks-bar-border-solid.bookmarks-bar-theme-default #chromeBookmarksBar,
+    #bbbRoot.bookmarks-bar-border-solid.bookmarks-bar-theme-default .chromeBookmarkDropdown {
+        border-color: rgba(0, 0, 0, 0.16);
+    }
+}
+
+/* Border: Liquid */
+#bbbRoot.bookmarks-bar-border-liquid #chromeBookmarksBar,
+#bbbRoot.bookmarks-bar-border-liquid .chromeBookmarkDropdown {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+#bbbRoot.bookmarks-bar-border-liquid.bookmarks-bar-shape-notch #chromeBookmarksBar,
+#bbbRoot.bookmarks-bar-border-liquid.bookmarks-bar-shape-bar #chromeBookmarksBar {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.24);
+}
+#bbbRoot.bookmarks-bar-border-liquid.bookmarks-bar-theme-light #chromeBookmarksBar,
+#bbbRoot.bookmarks-bar-border-liquid.bookmarks-bar-theme-light .chromeBookmarkDropdown {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+#bbbRoot.bookmarks-bar-border-liquid.bookmarks-bar-theme-light.bookmarks-bar-shape-notch #chromeBookmarksBar,
+#bbbRoot.bookmarks-bar-border-liquid.bookmarks-bar-theme-light.bookmarks-bar-shape-bar #chromeBookmarksBar {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.14);
+}
+@media (prefers-color-scheme: light) {
+    #bbbRoot.bookmarks-bar-border-liquid.bookmarks-bar-theme-default #chromeBookmarksBar,
+    #bbbRoot.bookmarks-bar-border-liquid.bookmarks-bar-theme-default .chromeBookmarkDropdown {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+    #bbbRoot.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-shape-notch #chromeBookmarksBar,
+    #bbbRoot.bookmarks-bar-border-liquid.bookmarks-bar-theme-default.bookmarks-bar-shape-bar #chromeBookmarksBar {
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.14);
+    }
+}
+
+/* Track & Items */
+#chromeBookmarksTrack {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.chromeBookmarkItem {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    max-width: 170px;
+    padding: 0 8px;
+    border-radius: 13px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+    transition: background-color 0.12s ease;
+}
+
+.chromeBookmarkItem:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.chromeBookmarkItem.active {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.chromeBookmarkFolderBtn {
+    --folder-box-shadow: none;
+    --folder-active-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.45);
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 7px;
+    border: none;
+    background-color: rgba(255, 255, 255, 0.18);
+    box-shadow: var(--folder-box-shadow);
+    transition: background-color 0.12s ease, box-shadow 0.08s ease, transform 0.08s ease;
+}
+
+.chromeBookmarkFolderBtn:hover {
+    background-color: rgba(255, 255, 255, 0.26);
+}
+
+.chromeBookmarkFolderBtn:active,
+.chromeBookmarkFolderBtn.active {
+    background-color: rgba(255, 255, 255, 0.34);
+    box-shadow: var(--folder-active-shadow);
+    transform: translateY(0.5px);
+}
+
+#bbbRoot.bookmarks-bar-theme-light .chromeBookmarkFolderBtn {
+    --folder-active-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.22);
+    background-color: rgba(0, 0, 0, 0.13);
+}
+#bbbRoot.bookmarks-bar-theme-light .chromeBookmarkFolderBtn:hover {
+    background-color: rgba(0, 0, 0, 0.19);
+}
+#bbbRoot.bookmarks-bar-theme-light .chromeBookmarkFolderBtn:active,
+#bbbRoot.bookmarks-bar-theme-light .chromeBookmarkFolderBtn.active {
+    background-color: rgba(0, 0, 0, 0.25);
+}
+
+@media (prefers-color-scheme: light) {
+    #bbbRoot.bookmarks-bar-theme-default .chromeBookmarkFolderBtn {
+        --folder-active-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.22);
+        background-color: rgba(0, 0, 0, 0.13);
+    }
+    #bbbRoot.bookmarks-bar-theme-default .chromeBookmarkFolderBtn:hover {
+        background-color: rgba(0, 0, 0, 0.19);
+    }
+    #bbbRoot.bookmarks-bar-theme-default .chromeBookmarkFolderBtn:active,
+    #bbbRoot.bookmarks-bar-theme-default .chromeBookmarkFolderBtn.active {
+        background-color: rgba(0, 0, 0, 0.25);
+    }
+}
+
+/* Folder Border Variants */
+#bbbRoot.bookmarks-bar-border-solid .chromeBookmarkFolderBtn {
+    --folder-box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    --folder-active-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+#bbbRoot.bookmarks-bar-border-solid.bookmarks-bar-theme-light .chromeBookmarkFolderBtn {
+    --folder-box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+    --folder-active-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16), inset 0 2px 3px rgba(0, 0, 0, 0.22);
+}
+@media (prefers-color-scheme: light) {
+    #bbbRoot.bookmarks-bar-border-solid.bookmarks-bar-theme-default .chromeBookmarkFolderBtn {
+        --folder-box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+        --folder-active-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16), inset 0 2px 3px rgba(0, 0, 0, 0.22);
+    }
+}
+
+#bbbRoot.bookmarks-bar-border-liquid .chromeBookmarkFolderBtn {
+    --folder-box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    --folder-active-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+#bbbRoot.bookmarks-bar-border-liquid.bookmarks-bar-theme-light .chromeBookmarkFolderBtn {
+    --folder-box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    --folder-active-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 2px 3px rgba(0, 0, 0, 0.22);
+}
+@media (prefers-color-scheme: light) {
+    #bbbRoot.bookmarks-bar-border-liquid.bookmarks-bar-theme-default .chromeBookmarkFolderBtn {
+        --folder-box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+        --folder-active-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 2px 3px rgba(0, 0, 0, 0.22);
+    }
+}
+
+.chromeBookmarkItem.chromeBookmarkOverflowed {
+    display: none !important;
+}
+
+.chromeBookmarkOverflowBtn {
+    padding: 0 9px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.chromeBookmarkIcon {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+    flex-shrink: 0;
+    border-radius: 2px;
+    display: block;
+}
+
+.chromeBookmarkFolderIcon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    fill: #bdc1c6;
+    display: block;
+}
+
+.chromeBookmarkTitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.4;
+    padding: 1px 0;
+}
+
+.chromeBookmarkTitle:empty {
+    display: none;
+}
+
+#bbbRoot.hide-chrome-bookmarks-bar-text #chromeBookmarksBar a.chromeBookmarkItem .chromeBookmarkTitle {
+    display: none;
+}
+
+#bbbRoot.hide-chrome-bookmarks-bar-text #chromeBookmarksBar a.chromeBookmarkItem {
+    padding: 0 7px;
+}
+
+/* Folder & Overflow Dropdowns */
+.chromeBookmarkDropdown {
+    position: fixed;
+    transform-origin: top left;
+    transform: scale(var(--bbb-inv-zoom, 1));
+    min-width: 180px;
+    max-width: 300px;
+    max-height: calc((100vh - 56px * var(--bbb-inv-zoom, 1)) / var(--bbb-inv-zoom, 1));
+    overflow-y: auto;
+    padding: 6px;
+    border-radius: 10px;
+    background-color: #292a2d;
+    color: #e8eaed;
+    border: none;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    font-family: inherit;
+    font-size: 12.5px;
+    z-index: 2147483647;
+    pointer-events: auto;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.chromeBookmarkDropdownItem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 1.3;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.1s ease;
+}
+
+.chromeBookmarkDropdownItem:hover,
+.chromeBookmarkDropdownItem.active {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.chromeBookmarkDropdownTitle {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chromeBookmarkSubmenuArrow {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    fill: currentColor;
+    opacity: 0.75;
+}
+
+.chromeBookmarkDropdownEmpty {
+    padding: 6px 10px;
+    font-size: 12px;
+    opacity: 0.6;
+    font-style: italic;
+}
+
+@media (prefers-color-scheme: light) {
+    #bbbRoot.bookmarks-bar-theme-default .chromeBookmarkItem:hover {
+        background-color: rgba(0, 0, 0, 0.06);
+    }
+    #bbbRoot.bookmarks-bar-theme-default .chromeBookmarkItem.active {
+        background-color: rgba(0, 0, 0, 0.1);
+    }
+    #bbbRoot.bookmarks-bar-theme-default .chromeBookmarkFolderIcon {
+        fill: #5f6368;
+    }
+    #bbbRoot.bookmarks-bar-theme-default .chromeBookmarkIconInvertDark {
+        filter: none;
+    }
+    #bbbRoot.bookmarks-bar-theme-default .chromeBookmarkIconInvertLight {
+        filter: invert(1);
+    }
+    #bbbRoot.bookmarks-bar-theme-default .chromeBookmarkIconInvertHueDark {
+        filter: none;
+    }
+    #bbbRoot.bookmarks-bar-theme-default .chromeBookmarkIconInvertHueLight {
+        filter: invert(1) hue-rotate(180deg);
+    }
+    #bbbRoot.bookmarks-bar-theme-default .chromeBookmarkIconLiftDark {
+        filter: none;
+    }
+    #bbbRoot.bookmarks-bar-theme-default .chromeBookmarkDropdownItem:hover,
+    #bbbRoot.bookmarks-bar-theme-default .chromeBookmarkDropdownItem.active {
+        background-color: rgba(0, 0, 0, 0.06);
+    }
+}
+
+/* Drag & Drop */
+#bbbRoot.is-bookmark-dragging,
+#bbbRoot.is-bookmark-dragging * {
+    cursor: grabbing !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+}
+
+#bbbRoot.is-bookmark-dragging .chromeBookmarkItem:hover,
+#bbbRoot.is-bookmark-dragging .chromeBookmarkDropdownItem:hover {
+    background-color: transparent;
+}
+
+.drag-placeholder {
+    border-radius: 8px;
+    border: 1.5px dashed rgba(121, 186, 71, 0.75);
+    background-color: rgba(121, 186, 71, 0.12);
+    flex-shrink: 0;
+    pointer-events: none;
+}
+
+.chromeBookmarkFloatingItem {
+    background-color: #383b43;
+    color: #e8eaed;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    opacity: 0.75;
+    transform: scale(1.04);
+}
+
+@media (prefers-color-scheme: light) {
+    .chromeBookmarkFloatingItem {
+        background-color: #ffffff;
+        color: #202124;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+    }
+}
+
+.chromeBookmarkDropTarget {
+    box-shadow: inset 0 0 0 2px var(--green) !important;
+    background-color: rgba(121, 186, 71, 0.22) !important;
+}
+
+/* Context Menu */
+.chromeBookmarkContextMenu {
+    min-width: 195px;
+    z-index: 2147483647;
+}
+
+.chromeBookmarkContextIcon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    fill: currentColor;
+    opacity: 0.9;
+}
+
+.chromeBookmarkContextSeparator {
+    height: 1px;
+    margin: 4px 6px;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.chromeBookmarkContextDanger {
+    color: #ff6b6b !important;
+}
+
+.chromeBookmarkContextDanger:hover {
+    background-color: rgba(255, 77, 77, 0.18) !important;
+    color: #ff6b6b !important;
+}
+
+#bbbRoot.bookmarks-bar-theme-light .chromeBookmarkContextSeparator {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+#bbbRoot.bookmarks-bar-theme-light .chromeBookmarkContextDanger {
+    color: #d93025 !important;
+}
+#bbbRoot.bookmarks-bar-theme-light .chromeBookmarkContextDanger:hover {
+    background-color: rgba(217, 48, 37, 0.12) !important;
+    color: #c5221f !important;
+}
+
+@media (prefers-color-scheme: light) {
+    #bbbRoot.bookmarks-bar-theme-default .chromeBookmarkContextSeparator {
+        background-color: rgba(0, 0, 0, 0.1);
+    }
+    #bbbRoot.bookmarks-bar-theme-default .chromeBookmarkContextDanger {
+        color: #d93025 !important;
+    }
+    #bbbRoot.bookmarks-bar-theme-default .chromeBookmarkContextDanger:hover {
+        background-color: rgba(217, 48, 37, 0.12) !important;
+        color: #c5221f !important;
+    }
+}
+
+/* Native-styled Top-Docked Prompt Dialog */
+dialog.nativeSystemDialog {
+    position: fixed;
+    top: calc(10px * var(--bbb-inv-zoom, 1));
+    left: 50%;
+    transform-origin: top center;
+    transform: translateX(-50%) scale(var(--bbb-inv-zoom, 1));
+    margin: 0;
+    background-color: #292a2d;
+    color: #e8eaed;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    padding: 16px 20px;
+    max-width: 440px;
+    width: calc(100vw - 32px);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    text-align: left;
+    pointer-events: auto;
+    z-index: 2147483647;
+}
+
+dialog.nativeSystemDialog::backdrop {
+    background: rgba(0, 0, 0, 0.25);
+}
+
+dialog.nativeSystemDialog .nativeDialogTitle {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #e8eaed;
+    line-height: 1.4;
+}
+
+dialog.nativeSystemDialog .nativeDialogBody {
+    margin: 0 0 14px 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #dadce0;
+}
+
+dialog.nativeSystemDialog .nativeDialogLabel {
+    display: block;
+    font-size: 12px;
+    color: #bdc1c6;
+    margin-bottom: 4px;
+}
+
+dialog.nativeSystemDialog .nativeDialogInput {
+    width: 100%;
+    padding: 7px 10px;
+    margin: 0 0 12px 0;
+    border-radius: 6px;
+    border: 1px solid #5f6368;
+    background-color: #202124;
+    color: #e8eaed;
+    font-size: 13px;
+    font-family: inherit;
+}
+
+dialog.nativeSystemDialog .nativeDialogInput:focus {
+    outline: none;
+    border-color: #8ab4f8;
+    box-shadow: 0 0 0 1px #8ab4f8;
+}
+
+dialog.nativeSystemDialog .nativeDialogActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+dialog.nativeSystemDialog .nativeDialogBtn {
+    margin: 0;
+    padding: 6px 16px;
+    min-width: 64px;
+    height: 32px;
+    border-radius: 16px;
+    font-size: 12.5px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 0.12s ease;
+}
+
+dialog.nativeSystemDialog .nativeDialogBtnCancel {
+    background-color: transparent;
+    border-color: #5f6368;
+    color: #a8c7fa;
+}
+
+dialog.nativeSystemDialog .nativeDialogBtnCancel:hover {
+    background-color: rgba(168, 199, 250, 0.08);
+}
+
+dialog.nativeSystemDialog .nativeDialogBtnConfirm {
+    background-color: #a8c7fa;
+    color: #062e6f;
+}
+
+dialog.nativeSystemDialog .nativeDialogBtnConfirm:hover {
+    background-color: #bbd4fb;
+}
+
+dialog.nativeSystemDialog .nativeDialogBtnDanger {
+    background-color: #f28b82;
+    color: #3c0805;
+    font-weight: 600;
+}
+
+dialog.nativeSystemDialog .nativeDialogBtnDanger:hover {
+    background-color: #f6aea9;
+}
+
+@media (prefers-color-scheme: light) {
+    dialog.nativeSystemDialog {
+        background-color: #ffffff;
+        color: #1f1f1f;
+        border-color: rgba(0, 0, 0, 0.12);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+    }
+    dialog.nativeSystemDialog .nativeDialogTitle {
+        color: #1f1f1f;
+    }
+    dialog.nativeSystemDialog .nativeDialogBody {
+        color: #444746;
+    }
+    dialog.nativeSystemDialog .nativeDialogLabel {
+        color: #5f6368;
+    }
+    dialog.nativeSystemDialog .nativeDialogInput {
+        background-color: #ffffff;
+        border-color: #747775;
+        color: #1f1f1f;
+    }
+    dialog.nativeSystemDialog .nativeDialogInput:focus {
+        border-color: #0b57d0;
+        box-shadow: 0 0 0 1px #0b57d0;
+    }
+    dialog.nativeSystemDialog .nativeDialogBtnCancel {
+        border-color: #747775;
+        color: #0b57d0;
+    }
+    dialog.nativeSystemDialog .nativeDialogBtnConfirm {
+        background-color: #0b57d0;
+        color: #ffffff;
+    }
+    dialog.nativeSystemDialog .nativeDialogBtnDanger {
+        background-color: #b3261e;
+        color: #ffffff;
+    }
+}

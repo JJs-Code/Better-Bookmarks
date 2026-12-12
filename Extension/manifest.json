@@ -1,0 +1,67 @@
+{
+    "manifest_version": 3,
+    "name": "Better Bookmarks Bar",
+    "version": "1.0.0",
+    "description": "A customizable hover-to-reveal bookmarks bar available on every website when you move your mouse to the top of the screen.",
+    "permissions": [
+        "bookmarks",
+        "storage",
+        "favicon",
+        "tabs"
+    ],
+    "background": {
+        "service_worker": "js/background.js"
+    },
+    "icons": {
+        "16": "Logo/Logo_Black_16x16.png",
+        "32": "Logo/Logo_Black_32x32.png",
+        "64": "Logo/Logo_Black_64x64.png",
+        "128": "Logo/Logo_Black_128x128.png",
+        "256": "Logo/Logo_Black_256x256.png",
+        "512": "Logo/Logo_Black.png"
+    },
+    "action": {
+        "default_title": "Better Bookmarks Bar",
+        "default_popup": "popup.html",
+        "default_icon": {
+            "16": "Logo/Logo_White_16x16.png",
+            "32": "Logo/Logo_White_32x32.png",
+            "64": "Logo/Logo_White_64x64.png",
+            "128": "Logo/Logo_White_128x128.png",
+            "256": "Logo/Logo_White_256x256.png"
+        }
+    },
+    "options_ui": {
+        "page": "settings.html",
+        "open_in_tab": true
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "http://*/*",
+                "https://*/*"
+            ],
+            "js": [
+                "js/settings-store.js",
+                "js/favicon-utils.js",
+                "js/content-bar.js"
+            ],
+            "run_at": "document_idle",
+            "all_frames": false
+        }
+    ],
+    "web_accessible_resources": [
+        {
+            "resources": [
+                "css/bar.css",
+                "icons/globe-blue.svg",
+                "fonts/Poppins-Regular.ttf",
+                "_favicon/*"
+            ],
+            "matches": [
+                "http://*/*",
+                "https://*/*"
+            ]
+        }
+    ]
+}
