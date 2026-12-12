@@ -7,7 +7,11 @@
     <link rel="icon" type="image/svg+xml" href="Logo/Logo.svg">
     <link rel="stylesheet" href="css/settings-page.css">
 </head>
-<body>
+<body data-bbb-settings-preview="true">
+    <div id="bookmarksBarPreviewStage" class="backdrop-gradient" aria-label="Live bookmarks bar preview backdrop">
+        <div id="bookmarksBarPreviewHiddenHint">Bookmarks bar is currently disabled</div>
+    </div>
+
     <div class="settingsWrapper">
         <header class="pageHeader">
             <div class="headerBrand">
@@ -21,25 +25,6 @@
                 Tip: Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> to hide Chrome's built-in bar so they don't double up.
             </p>
         </header>
-
-        <!-- LIVE PREVIEW -->
-        <section class="card">
-            <div class="cardHeaderRow">
-                <h2 class="cardTitle">Live Preview</h2>
-                <div class="previewBackdropBtns" id="previewBackdropGroup" aria-label="Preview backdrop">
-                    <button type="button" class="backdropBtn active" data-backdrop="gradient">Scenic</button>
-                    <button type="button" class="backdropBtn" data-backdrop="light">Light Page</button>
-                    <button type="button" class="backdropBtn" data-backdrop="dark">Dark Page</button>
-                </div>
-            </div>
-
-            <div id="bookmarksBarPreviewStage" class="backdrop-gradient">
-                <div id="bookmarksBarPreviewBar">
-                    <div id="bookmarksBarPreviewTrack"></div>
-                </div>
-                <div id="bookmarksBarPreviewHiddenHint">Bookmarks bar is currently disabled</div>
-            </div>
-        </section>
 
         <!-- APPEARANCE -->
         <section class="card">
@@ -56,10 +41,10 @@
 
                 <div class="toggleRow bookmarksBarSubControl">
                     <label class="switch">
-                        <input type="checkbox" id="hideChromeBookmarksBarTextCheckbox">
+                        <input type="checkbox" id="showChromeBookmarksBarTextCheckbox" checked>
                         <span class="slider"></span>
                     </label>
-                    <span>Hide bookmark names on bookmarks bar (icons &amp; folders only)</span>
+                    <span>Show bookmark names on bookmarks bar</span>
                 </div>
 
                 <div class="toggleRow bookmarksBarSubControl" id="centerBookmarksBarToggleRow">
@@ -203,16 +188,38 @@
 
         <!-- BACKUP & RESET -->
         <section class="card">
-            <h2 class="cardTitle">Import / Export Settings</h2>
-            <p class="cardDesc">Settings sync automatically via Chrome Sync. You can also back up or restore them as JSON below.</p>
+            <h2 class="cardTitle">Backup, Restore &amp; Reset Settings</h2>
+            <p class="cardDesc">Back up or transfer your bookmarks bar preferences in one click. Export or import your live configuration using either your clipboard or a backup file. Settings also sync automatically via Chrome Sync.</p>
 
-            <textarea id="settingsJsonField" rows="5" spellcheck="false" aria-label="Settings JSON"></textarea>
-            <div class="backupActions">
-                <button type="button" class="secondaryBtn" id="copyJsonBtn">Copy JSON</button>
-                <button type="button" class="primaryBtn" id="importJsonBtn">Import JSON</button>
-                <button type="button" class="dangerBtn" id="resetDefaultsBtn">Reset to Defaults</button>
+            <div id="generalButtonsRow">
+                <div class="generalButtonColumn">
+                    <button type="button" class="backupBtn backupBtnExport" id="buttonExportClipboard">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="icons/clipboard.svg#icon"></use></svg>
+                        <span>Export to Clipboard</span>
+                    </button>
+                    <button type="button" class="backupBtn backupBtnExport" id="buttonExportFile">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="icons/file-export.svg#icon"></use></svg>
+                        <span>Export to File</span>
+                    </button>
+                </div>
+                <div class="generalButtonColumn">
+                    <button type="button" class="backupBtn backupBtnImport" id="buttonImportSave">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="icons/clipboard.svg#icon"></use></svg>
+                        <span>Import from Clipboard</span>
+                    </button>
+                    <button type="button" class="backupBtn backupBtnImport" id="buttonImportFile">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="icons/file-import.svg#icon"></use></svg>
+                        <span>Import from File</span>
+                    </button>
+                    <input type="file" id="importFileInput" accept=".txt,.json" class="hidden">
+                </div>
+                <button type="button" class="backupBtn backupBtnReset" id="buttonResetAll">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><use href="icons/delete-forever.svg#icon"></use></svg>
+                    <span>Reset all settings to default</span>
+                </button>
             </div>
-            <p class="statusMessage hidden" id="backupStatusMsg"></p>
+
+            <div id="importExportTextarea" title="Live configuration preview"></div>
         </section>
     </div>
 

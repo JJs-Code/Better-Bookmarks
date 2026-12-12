@@ -9,6 +9,10 @@
 
     const isExtensionPage = window.location.protocol === 'chrome-extension:';
     const currentHostname = isExtensionPage ? '' : window.BBBSettings.normalizeHostname(window.location.hostname);
+    const isSettingsPreview = !!(document.body && document.body.dataset.bbbSettingsPreview === 'true');
+    function isAlwaysVisiblePreview() {
+        return isSettingsPreview && window.scrollY <= 8;
+    }
 
     let settings = Object.assign({}, window.BBBSettings.DEFAULT_SETTINGS);
     let bookmarksBarNodes = [];
@@ -145,7 +149,7 @@
         if (!settings.enabled) return false;
         if (window.BBBSettings.isSiteDisabled(settings, currentHostname)) return false;
         if (settings.hideInFullscreen && document.fullscreenElement) return false;
-        if (bookmarksBarNodes.length === 0) return false;
+        if (bookmarksBarNodes.length === 0 && !isSettingsPreview) return false;
         return true;
     }
 
@@ -178,7 +182,7 @@
     }
 
     function showBar() {
-        if (!isBarAllowed() || isSuppressKeyHeld()) return;
+        if (!isBarAllowed() || (!isAlwaysVisiblePreview() && isSuppressKeyHeld())) return;
         cancelDwellTimer();
         cancelHideTimer();
         refreshTabZoom();
@@ -202,11 +206,11 @@
     }
 
     function scheduleHideBar() {
-        if (isPinnedOpen || isDraggingBookmark || activeDialog || activeContextMenu) return;
+        if (isAlwaysVisiblePreview() || isPinnedOpen || isDraggingBookmark || activeDialog || activeContextMenu) return;
         cancelHideTimer();
         hideTimer = setTimeout(() => {
             hideTimer = null;
-            if (isPinnedOpen || isDraggingBookmark || activeDialog || activeContextMenu) return;
+            if (isAlwaysVisiblePreview() || isPinnedOpen || isDraggingBookmark || activeDialog || activeContextMenu) return;
             hideBarNow();
         }, settings.hideDelay);
     }
@@ -277,6 +281,10 @@
         hostEl.style.setProperty('--bookmarks-bar-scale', String(getEffectiveBarScale()));
         hostEl.style.setProperty('--bbb-inv-zoom', String(getInvZoom()));
         hostEl.style.setProperty('--bbb-trigger-height', `${getActiveTriggerHeight()}px`);
+
+        if (allowed && isAlwaysVisiblePreview()) {
+            showBar();
+        }
     }
 
     // ── SVG & Favicon Helpers ────────────────────────────────────────────────
@@ -1476,7 +1484,7 @@
 
         if (suppressed) {
             cancelDwellTimer();
-            if (isBarVisible && !isDraggingBookmark && !activeDialog) {
+            if (isBarVisible && !isAlwaysVisiblePreview() && !isDraggingBookmark && !activeDialog) {
                 hideBarNow();
             }
             return;
@@ -1506,7 +1514,7 @@
             } else {
                 cancelDwellTimer();
             }
-        } else if (!isDraggingBookmark && !activeDialog && !activeContextMenu && !isPinnedOpen) {
+        } else if (!isAlwaysVisiblePreview() && !isDraggingBookmark && !activeDialog && !activeContextMenu && !isPinnedOpen) {
             if (isPointOverBarUI(e.clientX, e.clientY)) {
                 cancelHideTimer();
             } else if (!hideTimer) {
@@ -1517,7 +1525,7 @@
 
     document.addEventListener('mouseleave', () => {
         cancelDwellTimer();
-        if (isBarVisible && !isDraggingBookmark && !activeDialog && !activeContextMenu && !isPinnedOpen) {
+        if (isBarVisible && !isAlwaysVisiblePreview() && !isDraggingBookmark && !activeDialog && !activeContextMenu && !isPinnedOpen) {
             scheduleHideBar();
         }
     });
@@ -1556,7 +1564,7 @@
         if (path.includes(hostEl)) return;
         if (activeContextMenu) closeContextMenu();
         if (openMenus.length > 0) closeDropdowns(0);
-        if (isPinnedOpen) {
+        if (isPinnedOpen && !isAlwaysVisiblePreview()) {
             isPinnedOpen = false;
             hideBarNow();
         }
@@ -1589,7 +1597,7 @@
         if (settings.suppressKey && settings.suppressKey !== 'none' && e.key === settings.suppressKey) {
             suppressKeyHeld = true;
             cancelDwellTimer();
-            if (isBarVisible && !isDraggingBookmark && !activeDialog) {
+            if (isBarVisible && !isAlwaysVisiblePreview() && !isDraggingBookmark && !activeDialog) {
                 hideBarNow();
             }
         }
@@ -1602,7 +1610,7 @@
                 closeDropdowns(0);
                 return;
             }
-            if (isBarVisible) {
+            if (isBarVisible && !isAlwaysVisiblePreview()) {
                 hideBarNow();
                 return;
             }
@@ -1619,6 +1627,20 @@
             }
         }
     });
+
+    if (isSettingsPreview) {
+        let wasAlwaysVisible = isAlwaysVisiblePreview();
+        window.addEventListener('scroll', () => {
+            const nowAlwaysVisible = isAlwaysVisiblePreview();
+            if (nowAlwaysVisible === wasAlwaysVisible) return;
+            wasAlwaysVisible = nowAlwaysVisible;
+            if (nowAlwaysVisible) {
+                if (isBarAllowed()) showBar();
+            } else if (isBarVisible && !isPinnedOpen && !isDraggingBookmark && !activeDialog && !activeContextMenu && openMenus.length === 0) {
+                hideBarNow();
+            }
+        }, { passive: true });
+    }
 
     document.addEventListener('keyup', (e) => {
         if (settings.suppressKey && settings.suppressKey !== 'none' && e.key === settings.suppressKey) {

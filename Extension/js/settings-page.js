@@ -3,9 +3,8 @@
     'use strict';
 
     const previewStage = document.getElementById('bookmarksBarPreviewStage');
-    const previewTrack = document.getElementById('bookmarksBarPreviewTrack');
     const showCheckbox = document.getElementById('showChromeBookmarksBarCheckbox');
-    const hideTextCheckbox = document.getElementById('hideChromeBookmarksBarTextCheckbox');
+    const showTextCheckbox = document.getElementById('showChromeBookmarksBarTextCheckbox');
     const centerCheckbox = document.getElementById('centerChromeBookmarksBarCheckbox');
     const centerRow = document.getElementById('centerBookmarksBarToggleRow');
     const alignNotice = document.getElementById('bookmarksBarAlignNotice');
@@ -27,20 +26,119 @@
     const siteInput = document.getElementById('disabledSiteInput');
     const disabledSitesList = document.getElementById('disabledSitesList');
 
-    const jsonField = document.getElementById('settingsJsonField');
-    const copyJsonBtn = document.getElementById('copyJsonBtn');
-    const importJsonBtn = document.getElementById('importJsonBtn');
-    const resetDefaultsBtn = document.getElementById('resetDefaultsBtn');
-    const backupStatusMsg = document.getElementById('backupStatusMsg');
+    const importExportBox = document.getElementById('importExportTextarea');
+    const buttonExportClipboard = document.getElementById('buttonExportClipboard');
+    const buttonExportFile = document.getElementById('buttonExportFile');
+    const buttonImportSave = document.getElementById('buttonImportSave');
+    const buttonImportFile = document.getElementById('buttonImportFile');
+    const importFileInput = document.getElementById('importFileInput');
+    const buttonResetAll = document.getElementById('buttonResetAll');
 
     let settings = Object.assign({}, window.BBBSettings.DEFAULT_SETTINGS);
 
-    function showStatus(msg, isError = false) {
-        backupStatusMsg.textContent = msg;
-        backupStatusMsg.classList.remove('hidden');
-        backupStatusMsg.classList.toggle('is-error', isError);
-        clearTimeout(showStatus._timer);
-        showStatus._timer = setTimeout(() => backupStatusMsg.classList.add('hidden'), 3000);
+    function showBrowserAlert(messageText, onOk) {
+        const existing = document.getElementById('nativeAlertDialog');
+        if (existing) existing.remove();
+
+        const dialog = document.createElement('dialog');
+        dialog.id = 'nativeAlertDialog';
+        dialog.className = 'nativeSystemDialog';
+        dialog.innerHTML = `
+            <p class="nativeDialogTitle"></p>
+            <div class="nativeDialogActions">
+                <button type="button" class="nativeDialogBtn nativeDialogBtnConfirm" id="nativeAlertOkBtn">OK</button>
+            </div>
+        `;
+        const titleEl = dialog.querySelector('.nativeDialogTitle');
+        if (titleEl) titleEl.textContent = messageText;
+        document.body.appendChild(dialog);
+
+        const okBtn = dialog.querySelector('#nativeAlertOkBtn');
+        let handled = false;
+
+        const cleanup = () => {
+            if (dialog.open) dialog.close();
+            dialog.remove();
+        };
+
+        okBtn.addEventListener('click', () => {
+            handled = true;
+            cleanup();
+            if (typeof onOk === 'function') onOk();
+        });
+
+        dialog.addEventListener('cancel', (e) => {
+            e.preventDefault();
+            if (!handled) {
+                handled = true;
+                cleanup();
+                if (typeof onOk === 'function') onOk();
+            }
+        });
+
+        dialog.showModal();
+        okBtn.focus();
+    }
+
+    function showBrowserResetConfirm(onConfirm) {
+        const existing = document.getElementById('nativeResetDialog');
+        if (existing) existing.remove();
+
+        const dialog = document.createElement('dialog');
+        dialog.id = 'nativeResetDialog';
+        dialog.className = 'nativeSystemDialog';
+        dialog.innerHTML = `
+            <p class="nativeDialogTitle scaryResetTitle">Reset All Settings</p>
+            <p class="nativeDialogBody">This will delete all your current settings and cannot be undone. It is recommended to back up your settings first. Are you sure you want to proceed?</p>
+            <p class="nativeDialogBody" style="margin-bottom: 8px;">Type <b>RESET</b> below to confirm:</p>
+            <input type="text" class="nativeDialogInput" id="nativeResetConfirmInput" placeholder="Type RESET" autocomplete="off">
+            <div class="nativeDialogActions">
+                <button type="button" class="nativeDialogBtn nativeDialogBtnDanger" id="nativeResetConfirmBtn" disabled>RESET ALL</button>
+                <button type="button" class="nativeDialogBtn nativeDialogBtnCancel" id="nativeResetCancelBtn">Cancel</button>
+            </div>
+        `;
+        document.body.appendChild(dialog);
+
+        const input = dialog.querySelector('#nativeResetConfirmInput');
+        const cancelBtn = dialog.querySelector('#nativeResetCancelBtn');
+        const confirmBtn = dialog.querySelector('#nativeResetConfirmBtn');
+
+        const cleanup = () => {
+            if (dialog.open) dialog.close();
+            dialog.remove();
+        };
+
+        input.addEventListener('input', () => {
+            confirmBtn.disabled = input.value.trim() !== 'RESET';
+        });
+
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && input.value.trim() === 'RESET') {
+                e.preventDefault();
+                confirmBtn.click();
+            }
+        });
+
+        cancelBtn.addEventListener('click', cleanup);
+
+        confirmBtn.addEventListener('click', () => {
+            if (input.value.trim() !== 'RESET') return;
+            cleanup();
+            if (typeof onConfirm === 'function') onConfirm();
+        });
+
+        dialog.addEventListener('cancel', (e) => {
+            e.preventDefault();
+            cleanup();
+        });
+
+        dialog.showModal();
+        input.focus();
+    }
+
+    function populateImportExportField() {
+        if (!importExportBox) return;
+        importExportBox.textContent = JSON.stringify(settings);
     }
 
     function updateOptionGroup(groupId, activeVal) {
@@ -65,7 +163,7 @@
         const isBarShape = settings.shape === 'bar';
 
         showCheckbox.checked = !!settings.enabled;
-        hideTextCheckbox.checked = !!settings.hideText;
+        showTextCheckbox.checked = !settings.hideText;
         centerCheckbox.checked = isBarShape ? !!settings.centerBar : true;
 
         centerRow.classList.toggle('is-disabled', settings.enabled && !isBarShape);
@@ -117,19 +215,12 @@
         updateOptionGroup('triggerModeGroup', settings.triggerMode);
         updateOptionGroup('suppressKeyGroup', settings.suppressKey);
 
-        // Preview classes
+        // Preview banner height & disabled hint
         previewStage.style.setProperty('--bookmarks-bar-scale', String(settings.scale));
         previewStage.classList.toggle('no-chrome-bookmarks-bar', !settings.enabled);
-        previewStage.classList.toggle('left-align-chrome-bookmarks-bar', !settings.centerBar && isBarShape);
-        previewStage.classList.toggle('hide-chrome-bookmarks-bar-text', !!settings.hideText);
-
-        window.BBBSettings.VALID_SHAPES.forEach(s => previewStage.classList.toggle(`bookmarks-bar-shape-${s}`, s === settings.shape));
-        window.BBBSettings.VALID_THEMES.forEach(t => previewStage.classList.toggle(`bookmarks-bar-theme-${t}`, t === settings.theme));
-        window.BBBSettings.VALID_MATERIALS.forEach(m => previewStage.classList.toggle(`bookmarks-bar-material-${m}`, m === settings.material));
-        window.BBBSettings.VALID_BORDERS.forEach(b => previewStage.classList.toggle(`bookmarks-bar-border-${b}`, b === settings.border));
 
         renderDisabledSites();
-        jsonField.value = JSON.stringify(settings, null, 2);
+        populateImportExportField();
     }
 
     function renderDisabledSites() {
@@ -161,130 +252,6 @@
         });
     }
 
-    function renderPreviewItems(nodes) {
-        previewTrack.innerHTML = '';
-        const hasReal = Array.isArray(nodes) && nodes.length > 0;
-        let list;
-
-        if (!hasReal) {
-            list = [
-                { title: 'Folder', children: [] },
-                { title: 'Work', children: [] },
-                { title: 'Google', url: 'https://www.google.com' },
-                { title: 'YouTube', url: 'https://www.youtube.com' },
-                { title: 'GitHub', url: 'https://github.com' }
-            ];
-        } else {
-            const folders = nodes.filter(n => !n.url);
-            const links = nodes.filter(n => Boolean(n.url));
-            if (folders.length === 0) {
-                list = [{ title: 'Folder', children: [] }, ...links.slice(0, 4)];
-            } else if (links.length === 0) {
-                list = folders.slice(0, 4);
-            } else {
-                const pairCount = Math.min(3, Math.max(1, Math.min(folders.length, links.length)));
-                list = [...folders.slice(0, pairCount), ...links.slice(0, Math.min(links.length, 4))];
-            }
-        }
-
-        const placeholder = window.BBBFavicon.getPlaceholderIconUrl();
-
-        list.forEach((node) => {
-            if (node.url) {
-                const a = document.createElement('a');
-                a.className = 'chromeBookmarkItem';
-                a.href = '#';
-                a.addEventListener('click', (e) => e.preventDefault());
-
-                const img = document.createElement('img');
-                img.className = 'chromeBookmarkFavicon';
-                img.alt = '';
-                const clearTone = () => {
-                    img.classList.remove(
-                        'chromeBookmarkIconInvertDark',
-                        'chromeBookmarkIconInvertLight',
-                        'chromeBookmarkIconInvertHueDark',
-                        'chromeBookmarkIconInvertHueLight',
-                        'chromeBookmarkIconLiftDark'
-                    );
-                };
-                img.addEventListener('load', () => {
-                    if (!img.complete || img.naturalWidth === 0 || (img.src && img.src.includes('globe-blue.svg'))) {
-                        clearTone();
-                        return;
-                    }
-                    const tone = window.BBBFavicon.detectMonochromeFaviconTone(img, node.url);
-                    img.classList.toggle('chromeBookmarkIconInvertDark', tone === 'dark');
-                    img.classList.toggle('chromeBookmarkIconInvertLight', tone === 'light');
-                    img.classList.toggle('chromeBookmarkIconInvertHueDark', tone === 'dark-color');
-                    img.classList.toggle('chromeBookmarkIconInvertHueLight', tone === 'light-color');
-                    img.classList.toggle('chromeBookmarkIconLiftDark', tone === 'dark-tile');
-                });
-                img.src = placeholder;
-                if (hasReal && typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
-                    chrome.runtime.sendMessage({ type: 'RESOLVE_CHROME_FAVICON', pageUrl: node.url }, (res) => {
-                        if (!chrome.runtime.lastError && res && res.ok && !res.isDefaultGlobe && res.dataUrl) {
-                            img.src = res.dataUrl;
-                        } else {
-                            clearTone();
-                            window.BBBFavicon.loadFaviconWithFallback(img, node.url, 32, placeholder);
-                        }
-                    });
-                } else {
-                    window.BBBFavicon.loadFaviconWithFallback(img, node.url, 32, placeholder);
-                }
-                a.appendChild(img);
-
-                if (node.title) {
-                    const span = document.createElement('span');
-                    span.className = 'chromeBookmarkTitle';
-                    span.textContent = node.title;
-                    a.appendChild(span);
-                }
-                previewTrack.appendChild(a);
-            } else {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'chromeBookmarkItem chromeBookmarkFolderBtn';
-                const span = document.createElement('span');
-                span.className = 'chromeBookmarkTitle';
-                span.textContent = node.title || 'Folder';
-                btn.appendChild(span);
-                previewTrack.appendChild(btn);
-            }
-        });
-    }
-
-    function loadPreviewBookmarks() {
-        if (typeof chrome !== 'undefined' && chrome.bookmarks && chrome.bookmarks.getTree) {
-            chrome.bookmarks.getTree((tree) => {
-                if (chrome.runtime && chrome.runtime.lastError) {
-                    renderPreviewItems([]);
-                    return;
-                }
-                const rootChildren = (tree && tree[0] && tree[0].children) ? tree[0].children : [];
-                const barNode =
-                    rootChildren.find(n => n.folderType === 'bookmarks-bar') ||
-                    rootChildren.find(n => n.id === '1') ||
-                    rootChildren.find(n => /^bookmarks?\s*bar$/i.test((n.title || '').trim())) ||
-                    rootChildren[0];
-                renderPreviewItems((barNode && barNode.children) ? barNode.children : []);
-            });
-        } else {
-            renderPreviewItems([]);
-        }
-    }
-
-    // Preview backdrop switcher
-    document.querySelectorAll('#previewBackdropGroup .backdropBtn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('#previewBackdropGroup .backdropBtn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            previewStage.classList.remove('backdrop-gradient', 'backdrop-light', 'backdrop-dark');
-            previewStage.classList.add(`backdrop-${btn.dataset.backdrop}`);
-        });
-    });
-
     // Bind settings controls
     bindOptionGroup('bookmarksBarShapeGroup', 'shape');
     bindOptionGroup('bookmarksBarThemeGroup', 'theme');
@@ -297,8 +264,8 @@
         window.BBBSettings.saveSettings({ enabled: showCheckbox.checked });
     });
 
-    hideTextCheckbox.addEventListener('change', () => {
-        window.BBBSettings.saveSettings({ hideText: hideTextCheckbox.checked });
+    showTextCheckbox.addEventListener('change', () => {
+        window.BBBSettings.saveSettings({ hideText: !showTextCheckbox.checked });
     });
 
     centerCheckbox.addEventListener('change', () => {
@@ -361,33 +328,144 @@
         siteInput.value = '';
     });
 
-    copyJsonBtn.addEventListener('click', () => {
-        navigator.clipboard.writeText(jsonField.value).then(() => {
-            showStatus('Settings JSON copied to clipboard.');
-        }).catch(() => {
-            showStatus('Could not copy to clipboard.', true);
-        });
-    });
-
-    importJsonBtn.addEventListener('click', () => {
-        try {
-            const parsed = JSON.parse(jsonField.value);
-            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-                throw new Error('Invalid JSON object');
-            }
-            window.BBBSettings.replaceSettings(parsed).then(() => {
-                showStatus('Settings imported and synced across open tabs.');
-            });
-        } catch (err) {
-            showStatus('Invalid JSON — please check the format and try again.', true);
+    function processImport(rawInput) {
+        if (!rawInput || !rawInput.trim()) {
+            showBrowserAlert('No data to import. Please copy your export data first.');
+            return;
         }
-    });
 
-    resetDefaultsBtn.addEventListener('click', () => {
-        window.BBBSettings.replaceSettings(window.BBBSettings.DEFAULT_SETTINGS).then(() => {
-            showStatus('Settings reset to defaults.');
+        let parsed;
+        try {
+            parsed = JSON.parse(rawInput.trim());
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                throw new Error('Invalid settings object');
+            }
+            const validKeys = Object.keys(window.BBBSettings.DEFAULT_SETTINGS);
+            const hasKnownKey = validKeys.some((k) => Object.prototype.hasOwnProperty.call(parsed, k));
+            if (!hasKnownKey) {
+                throw new Error('No recognized Better Bookmarks Bar settings keys');
+            }
+        } catch (err) {
+            showBrowserAlert('Invalid settings JSON format. Please verify your exported configuration text or file.');
+            return;
+        }
+
+        window.BBBSettings.replaceSettings(parsed).then((saved) => {
+            settings = saved;
+            syncUI();
+            showBrowserAlert('Settings successfully imported!');
         });
-    });
+    }
+
+    if (buttonExportClipboard) {
+        buttonExportClipboard.addEventListener('click', () => {
+            populateImportExportField();
+            const exportText = importExportBox ? (importExportBox.textContent || '') : JSON.stringify(settings);
+            const setFeedback = () => {
+                showBrowserAlert('Settings successfully exported to clipboard!');
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(exportText).then(setFeedback).catch(() => {
+                    const tempInput = document.createElement('textarea');
+                    tempInput.value = exportText;
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    document.execCommand('copy');
+                    tempInput.remove();
+                    setFeedback();
+                });
+            } else {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = exportText;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                tempInput.remove();
+                setFeedback();
+            }
+        });
+    }
+
+    if (buttonExportFile) {
+        buttonExportFile.addEventListener('click', () => {
+            populateImportExportField();
+            const exportText = importExportBox ? (importExportBox.textContent || '') : JSON.stringify(settings);
+            const blob = new Blob([exportText], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const dateStamp = new Date().toISOString().slice(2, 10);
+            link.href = url;
+            link.download = `BetterBookmarksBar-UserConfig-${dateStamp}.txt`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+    }
+
+    if (buttonImportFile && importFileInput) {
+        buttonImportFile.addEventListener('click', () => {
+            importFileInput.value = '';
+            importFileInput.click();
+        });
+
+        importFileInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                const content = evt.target && typeof evt.target.result === 'string' ? evt.target.result : '';
+                processImport(content);
+            };
+            reader.onerror = () => {
+                showBrowserAlert('Failed to read the selected file. Please try again.');
+            };
+            reader.readAsText(file);
+        });
+    }
+
+    if (buttonImportSave) {
+        buttonImportSave.addEventListener('click', async () => {
+            let clipText = '';
+            let clipboardReadSuccess = false;
+
+            if (navigator.clipboard && navigator.clipboard.readText) {
+                try {
+                    clipText = await navigator.clipboard.readText();
+                    clipboardReadSuccess = true;
+                } catch (err) {
+                    clipboardReadSuccess = false;
+                }
+            }
+
+            if (clipboardReadSuccess && (!clipText || !clipText.trim())) {
+                showBrowserAlert('Your clipboard is empty. Please copy valid export settings data to your clipboard first.');
+                return;
+            }
+
+            let textToImport = '';
+            if (clipText && clipText.trim()) {
+                textToImport = clipText.trim();
+            } else if (importExportBox && importExportBox.textContent) {
+                textToImport = importExportBox.textContent.trim();
+            }
+
+            processImport(textToImport);
+        });
+    }
+
+    if (buttonResetAll) {
+        buttonResetAll.addEventListener('click', () => {
+            showBrowserResetConfirm(() => {
+                window.BBBSettings.replaceSettings(window.BBBSettings.DEFAULT_SETTINGS).then((reset) => {
+                    settings = reset;
+                    syncUI();
+                    showBrowserAlert('All settings have been reset to default.');
+                });
+            });
+        });
+    }
 
     window.BBBSettings.subscribeSettings((next) => {
         settings = next;
@@ -397,6 +475,5 @@
     window.BBBSettings.getSettings().then((loaded) => {
         settings = loaded;
         syncUI();
-        loadPreviewBookmarks();
     });
 })();
