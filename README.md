@@ -74,34 +74,6 @@
 
 ---
 
-## Project Structure
-
-```text
-├── README.md
-└── Extension/
-    ├── manifest.json            # Manifest V3 configuration
-    ├── popup.html               # Toolbar quick-settings popup
-    ├── settings.html            # Full settings page with live preview
-    ├── css/
-    │   ├── bar.css              # Shadow DOM bar, dropdowns, context menu, and dialog styles
-    │   ├── popup.css            # Quick-settings popup styles
-    │   └── settings-page.css    # Full settings page and live preview styles
-    ├── js/
-    │   ├── background.js        # Service worker (bookmarks bridge, tab zoom, favicons, icon sync)
-    │   ├── content-bar.js       # Shadow DOM hover bar, dwell reveal, drag-and-drop, menus
-    │   ├── favicon-utils.js     # Favicon fallback pipeline and monochrome contrast detection
-    │   ├── popup.js             # Toolbar popup controller
-    │   ├── settings-page.js     # Settings page and live preview controller
-    │   └── settings-store.js    # Shared chrome.storage.sync settings store
-    ├── fonts/
-    │   ├── Poppins-Regular.ttf
-    │   └── TiltNeon-Regular.ttf
-    ├── icons/                   # UI and placeholder SVG icons
-    └── Logo/                    # Adaptive SVG and White/Black PNG icons (16px–512px)
-```
-
----
-
 ## Permissions
 
 * `bookmarks` — Read, create, edit, move, and delete items in your Bookmarks Bar.
